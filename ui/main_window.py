@@ -410,7 +410,14 @@ class MainWindow:
         from monitor.auth_monitor import AuthMonitor
         from monitor.alert_manager import AlertManager
 
-        self._predictor = Predictor(model=prof["model"], feature_columns=prof["feature_columns"])
+        self._predictor = Predictor(
+            model=prof["model"],
+            feature_columns=prof["feature_columns"],
+            backend=prof.get("backend"),
+            scaler=prof.get("scaler"),
+            seq_len=prof.get("seq_len"),
+            channels=prof.get("channels"),
+        )
         self._predictor.set_thresholds(self._threshold_normal, self._threshold_warning, self._threshold_alert)
 
         ld = os.path.join(DATA_DIR, "logs")

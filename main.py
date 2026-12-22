@@ -387,9 +387,8 @@ def run_gui():
     app.run()
 
 
-def run_monitor(profile_name: str = None):
+def run_monitor(profile_name: str = None, backend: str = None, model_path: str = None):
     """Запуск непрерывного мониторинга."""
-    from model.profile_manager import ProfileManager
     from model.predictor import Predictor
     from monitor.auth_monitor import AuthMonitor
     from monitor.alert_manager import AlertManager
@@ -400,29 +399,41 @@ def run_monitor(profile_name: str = None):
     print("  CBA — Непрерывный мониторинг")
     print("=" * 50)
 
-    # Загружаем профиль
-    profile_mgr = ProfileManager(MODELS_DIR)
+    # Создаём предиктор:
+    #  - если задан --model, грузим модель напрямую (joblib или keras)
+    #  - иначе — из профиля (тип модели берётся из профиля/метаданных)
+    if model_path:
+        predictor = Predictor.from_path(model_path, backend=backend)
+        print(f"  Модель: {predictor.backend} ({model_path})")
+    else:
+        from model.profile_manager import ProfileManager
 
-    if profile_name is None:
-        profile_name = profile_mgr.get_latest_profile()
+        profile_mgr = ProfileManager(MODELS_DIR)
+
         if profile_name is None:
-            print("  Нет обученных профилей.")
-            print("  Сначала обучите модель: python main.py --train")
+            profile_name = profile_mgr.get_latest_profile()
+            if profile_name is None:
+                print("  Нет обученных профилей.")
+                print("  Сначала обучите модель: python main.py --train")
+                return
+
+        print(f"  Профиль: {profile_name}")
+
+        try:
+            profile = profile_mgr.load_profile(profile_name, backend=backend)
+        except FileNotFoundError:
+            print(f"  Профиль не найден: {profile_name}")
             return
 
-    print(f"  Профиль: {profile_name}")
-
-    try:
-        profile = profile_mgr.load_profile(profile_name)
-    except FileNotFoundError:
-        print(f"  Профиль не найден: {profile_name}")
-        return
-
-    # Создаём предиктор
-    predictor = Predictor(
-        model=profile["model"],
-        feature_columns=profile["feature_columns"],
-    )
+        predictor = Predictor(
+            model=profile["model"],
+            feature_columns=profile["feature_columns"],
+            backend=profile.get("backend"),
+            scaler=profile.get("scaler"),
+            seq_len=profile.get("seq_len"),
+            channels=profile.get("channels"),
+        )
+        print(f"  Модель: {profile.get('backend', 'joblib')}")
 
     # Создаём менеджер оповещений
     log_dir = os.path.join(DATA_DIR, "logs")
@@ -554,6 +565,19 @@ def main():
         metavar="PROFILE_NAME",
         help="Запуск мониторинга (по умолчанию — последний профиль)",
     )
+    parser.add_argument(
+        "--backend",
+        choices=["auto", "joblib", "keras"],
+        default=None,
+        help="Тип модели: auto (по расширению), joblib или keras",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        metavar="PATH",
+        default=None,
+        help="Путь к файлу модели (.joblib/.keras) вместо профиля",
+    )
 
     args = parser.parse_args()
 
@@ -575,7 +599,7 @@ def main():
         run_train_real(legitimate_user=args.train_real)
     elif args.monitor is not None:
         prof = None if args.monitor == "__latest__" else args.monitor
-        run_monitor(profile_name=prof)
+        run_monitor(profile_name=prof, backend=args.backend, model_path=args.model)
     else:
         run_gui()
 

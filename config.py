@@ -42,6 +42,20 @@ RF_N_ESTIMATORS = 100
 RF_MAX_DEPTH = 15
 RF_RANDOM_STATE = 42
 
+# Какую модель загружать:
+#   "auto"   — по расширению файла MODEL_PATH (или по имени в MODELS_DIR)
+#   "joblib" — sklearn-модель (RandomForest), например rf_model.joblib
+#   "keras"  — нейросеть CNN+RNN, например cba_cnn_rnn.keras
+MODEL_BACKEND = "auto"
+
+# Путь к используемой модели. Чтобы переключиться — просто поменяйте файл:
+#   os.path.join(MODELS_DIR, "rf_model.joblib")
+#   os.path.join(MODELS_DIR, "cba_cnn_rnn.keras")
+MODEL_PATH = os.path.join(MODELS_DIR, "rf_model.joblib")
+
+# Длина псевдо-последовательности T для keras-модели (как при обучении)
+KERAS_SEQ_LEN = 12
+
 # ── Мониторинг ──
 # Интервал проверки аутентичности (секунды)
 MONITOR_CHECK_INTERVAL = 15.0
