@@ -219,6 +219,13 @@ def run_extract(csv_path: str = None):
 
     # Если файл указан явно — обрабатываем только его
     if csv_path is not None:
+        # csv_path = "data/raw/" + csv_path
+        for filename in sorted(os.listdir(RAW_DATA_DIR)):
+            filepath = os.path.join(RAW_DATA_DIR, filename)
+
+            if csv_path in filepath:
+                csv_path = filepath
+                break
         if not os.path.exists(csv_path):
             print(f"  Файл не найден: {csv_path}")
             return
@@ -273,7 +280,7 @@ def run_extract(csv_path: str = None):
 def run_train(features_path: str = None):
     """Обучение модели на извлечённых признаках."""
     import pandas as pd
-    from features.feature_pipeline import FeatureNormalizer
+
     from model.trainer import Trainer
     from model.predictor import Predictor
     from model.profile_manager import ProfileManager
@@ -299,6 +306,13 @@ def run_train(features_path: str = None):
             return
         features_path = os.path.join(FEATURES_DIR, feature_files[-1])
         print(f"  Используется: {feature_files[-1]}")
+    else:
+        for filename in sorted(os.listdir(FEATURES_DIR)):
+            filepath = os.path.join(FEATURES_DIR, filename)
+
+            if features_path in filepath:
+                features_path = filepath
+                break
 
     if not os.path.exists(features_path):
         print(f"  Файл не найден: {features_path}")

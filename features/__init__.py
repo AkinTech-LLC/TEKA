@@ -8,6 +8,6 @@ CBA Features — модуль извлечения поведенческих п
   - FeatureNormalizer: нормализация признаков
 """
 
-from .feature_pipeline import FeaturePipeline, FeatureNormalizer
+from .feature_pipeline import FeaturePipeline
 
-__all__ = ["FeaturePipeline", "FeatureNormalizer"]
+__all__ = ["FeaturePipeline"]

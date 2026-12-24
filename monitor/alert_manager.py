@@ -237,16 +237,3 @@ class AlertManager:
 
         except Exception as e:
             logger.error(f"Ошибка блокировки экрана: {e}")
-
-    @staticmethod
-    def load_event_log(log_path: str) -> List[Dict]:
-        """Загружает лог событий из CSV файла."""
-        events = []
-        try:
-            with open(log_path, "r", encoding="utf-8") as f:
-                reader = csv.DictReader(f)
-                for row in reader:
-                    events.append(row)
-        except Exception as e:
-            logger.error(f"Ошибка загрузки лога: {e}")
-        return events

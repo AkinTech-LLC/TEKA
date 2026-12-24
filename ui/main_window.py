@@ -58,7 +58,8 @@ class MainWindow:
         self._build_tab_collection()
         self._build_tab_training()
         self._build_tab_config()
-        self.root.bind_all("<Button-1>", lambda e: e.widget.focus_set() if not isinstance(e.widget, tk.Spinbox) else None)
+        # self.root.bind_all("<Button-1>",
+        #                   lambda e: e.widget.focus_set() if not isinstance(e.widget, tk.Spinbox) else None)
 
 
     # ══════════════════════════════════════════

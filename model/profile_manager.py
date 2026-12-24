@@ -116,14 +116,6 @@ class ProfileManager:
         model_path = os.path.join(profile_dir, "model.joblib")
         model = joblib.load(model_path)
 
-        # Загружаем нормализатор (если есть)
-        normalizer = None
-        normalizer_path = os.path.join(profile_dir, "normalizer.joblib")
-        if os.path.exists(normalizer_path):
-            from features.feature_pipeline import FeatureNormalizer
-            normalizer = FeatureNormalizer()
-            normalizer.load(normalizer_path)
-
         # Загружаем метаданные
         metadata_path = os.path.join(profile_dir, "metadata.json")
         with open(metadata_path, "r", encoding="utf-8") as f:
@@ -138,7 +130,6 @@ class ProfileManager:
 
         return {
             "model": model,
-            "normalizer": normalizer,
             "feature_columns": feature_columns,
             "metadata": metadata,
         }
